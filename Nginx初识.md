@@ -29,3 +29,49 @@ nginx -s signal
 
 > Old worker processes, receiving a command to shut down, stop accepting new connections and continue to service current requests until all such requests are serviced. After that, the old worker processes exit.(旧的工作进程 收到关闭命令后, 不在接受新连接并继续处理完所有当前请求, 然后退出)
 * reopen — reopening the log files
+
+***
+反向代理 Setting Up a Simple Proxy Server
+##### proxy_pass directive with the protocol, name and port of the proxied server specified in the parameter (in our case, it is http://localhost:8080)
+```
+server {
+    listen 8080;
+    root /data/up1;
+
+    location / {
+    }
+}
+
+server {
+    location / {
+        proxy_pass http://localhost:8080;
+    }
+
+    location ~ \.(gif|jpg|png)$ {
+        root /data/images;
+    }
+}
+```
+> When nginx selects a location block to serve a request it first checks location directives that specify prefixes, remembering location with the longest prefix, and then checks regular expressions. If there is a match with a regular expression, nginx picks this location or, otherwise, it picks the one remembered earlier.
+
+> The parameter is a regular expression matching all URIs ending with .gif, .jpg, or .png. A regular expression should be preceded with ~. The corresponding requests will be mapped to the /data/images directory.(以 ~ 打头)
+
+***
+FastCGI代理 Setting Up FastCGI Proxying
+
+```
+server {
+    location / {
+        fastcgi_pass  localhost:9000;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param QUERY_STRING    $query_string;
+    }
+
+    location ~ \.(gif|jpg|png)$ {
+        root /data/images;
+    }
+}
+```
+> nginx can be used to route requests to FastCGI servers which run applications built with various frameworks and programming languages such as PHP.
+
+> The most basic nginx configuration to work with a FastCGI server includes using the fastcgi_pass directive instead of the proxy_pass directive, and fastcgi_param directives to set parameters passed to a FastCGI server. Suppose the FastCGI server is accessible on localhost:9000. Taking the proxy configuration from the previous section as a basis, replace the proxy_pass directive with the fastcgi_pass directive and change the parameter to localhost:9000. In PHP, the SCRIPT_FILENAME parameter is used for determining the script name, and the QUERY_STRING parameter is used to pass request parameters. 
