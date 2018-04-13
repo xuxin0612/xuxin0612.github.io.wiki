@@ -31,6 +31,49 @@ nginx -s signal
 * reopen — reopening the log files
 
 ***
+配置文件 Contexts
+
+A few top‑level directives, referred to as contexts, group together the directives that apply to different traffic types:
+
+* events – General connection processing
+* http – HTTP traffic
+* mail – Mail traffic
+* stream – TCP and UDP traffic
+
+```
+user nobody; # a directive in the 'main' context
+
+events {
+    # configuration of connection processing
+}
+
+http {
+    # Configuration specific to HTTP and affecting all virtual servers  
+
+    server {
+        # configuration of HTTP virtual server 1       
+        location /one {
+            # configuration for processing URIs starting with '/one'
+        }
+        location /two {
+            # configuration for processing URIs starting with '/two'
+        }
+    } 
+    
+    server {
+        # configuration of HTTP virtual server 2
+    }
+}
+
+stream {
+    # Configuration specific to TCP/UDP and affecting all virtual servers
+    server {
+        # configuration of TCP virtual server 1 
+    }
+}
+```
+
+***
 反向代理 Setting Up a Simple Proxy Server
 ##### proxy_pass directive with the protocol, name and port of the proxied server specified in the parameter (in our case, it is http://localhost:8080)
 ```
@@ -75,3 +118,66 @@ server {
 > nginx can be used to route requests to FastCGI servers which run applications built with various frameworks and programming languages such as PHP.
 
 > The most basic nginx configuration to work with a FastCGI server includes using the fastcgi_pass directive instead of the proxy_pass directive, and fastcgi_param directives to set parameters passed to a FastCGI server. Suppose the FastCGI server is accessible on localhost:9000. Taking the proxy configuration from the previous section as a basis, replace the proxy_pass directive with the fastcgi_pass directive and change the parameter to localhost:9000. In PHP, the SCRIPT_FILENAME parameter is used for determining the script name, and the QUERY_STRING parameter is used to pass request parameters. 
+
+***
+负载均衡 Load Balancing
+
+```
+http {
+    upstream backend {
+        server backend1.example.com weight=5;
+        server backend2.example.com;
+        server 192.0.0.1 backup;
+    }
+    
+    server {
+        location / {
+            proxy_pass http://backend;
+        }
+    }
+}
+```
+#### 负载均衡策略 load-Balancing Method
+1. Round Robin (轮循, 可以加权重)
+```
+upstream backend {
+   server backend1.example.com weight=5;
+   server backend2.example.com;
+}
+```
+1. Least Connections (最少连接)
+```
+upstream backend {
+    least_conn;
+    server backend1.example.com;
+    server backend2.example.com;
+}
+```
+1. IP Hash (IP哈希, 保证来自同一IP的请求发往同一服务器)
+```
+upstream backend {
+    ip_hash;
+    server backend1.example.com;
+    server backend2.example.com down;(down表示下线)
+}
+```
+1. Generic Hash (通用哈希, 可以是uri)
+```
+upstream backend {
+    hash $request_uri consistent;
+    server backend1.example.com;
+    server backend2.example.com;
+}
+```
+
+#### Passive Health Checks 被动存活检测
+* max_fails 最大失败次数, 默认 1
+* fail_timeout 失败后不可用时间长度, 默认10
+##### 默认如果服务器不接受或不响应一次请求，NGINX会立即认为服务器不可用10秒
+```
+upstream backend {
+    server backend1.example.com;
+    server backend2.example.com max_fails=3 fail_timeout=30s;
+    server backend3.example.com max_fails=2;
+}
+```
