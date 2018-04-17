@@ -145,7 +145,7 @@ upstream backend {
    server backend2.example.com;
 }
 ```
-1. Least Connections (最少连接)
+2. Least Connections (最少连接)
 ```
 upstream backend {
     least_conn;
@@ -153,7 +153,7 @@ upstream backend {
     server backend2.example.com;
 }
 ```
-1. IP Hash (IP哈希, 保证来自同一IP的请求发往同一服务器)
+3. IP Hash (IP哈希, 保证来自同一IP的请求发往同一服务器)
 ```
 upstream backend {
     ip_hash;
@@ -161,7 +161,7 @@ upstream backend {
     server backend2.example.com down;(down表示下线)
 }
 ```
-1. Generic Hash (通用哈希, 可以是uri)
+4. Generic Hash (通用哈希, 可以是uri)
 ```
 upstream backend {
     hash $request_uri consistent;
