@@ -181,3 +181,5 @@ upstream backend {
     server backend3.example.com max_fails=2;
 }
 ```
+
+参考: [nginx documentation](https://nginx.org/en/docs/)
