@@ -14,3 +14,5 @@
 * 消息驱动
 * Nginx
     * [[Nginx初识]]
+* 技巧集锦
+    * [[google搜索(chrome使用)]]
